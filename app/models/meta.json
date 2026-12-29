@@ -1,0 +1,16 @@
+{
+  "scaler": {
+    "data_min": 0.765,
+    "data_max": 2.5
+  },
+  "lookback": 72,
+  "horizon": 24,
+  "value_col": "Water level",
+  "freq": "h",
+  "train_ratio": 0.7,
+  "val_ratio": 0.15,
+  "models": [
+    "LSTM",
+    "GRU"
+  ]
+}
