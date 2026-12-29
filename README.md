@@ -1,10 +1,10 @@
-# Prediksi Tinggi Muka Air Ancol (per jam) dengan LSTM & GRU — Streamlit
+# Prediksi Pasang Surut Air Laut Pada Pantai Ancol Jakarta (per jam) dengan LSTM & GRU — Streamlit
 
 Aplikasi untuk peramalan deret waktu univariat tinggi muka air (mis. `Dataset_Pasut_2020-2022_rev.xlsx`,
 kolom `Water level`, per jam). Data dibaca dari folder `data/` jika ada, atau diunggah sendiri oleh
 pengguna (xlsx/xls/csv), jadi aplikasi tidak bergantung pada file asli.
 
-## Isi folder
+## Struktur folder
 
 ```
 Sea-Water-Forecast/
@@ -102,7 +102,7 @@ Folder `data/` tidak ikut masuk image; unggah data lewat aplikasi, atau tambahka
 
 1. Taruh folder `app/` dan `requirements.txt` di repository GitHub.
    Jangan unggah data yang tidak boleh dibagikan; repo publik bisa dilihat siapa saja.
-2. Di https://share.streamlit.io pilih **Create app**, arahkan ke repo, branch, dan `app/app.py`.
+2. Di <https://share.streamlit.io> pilih **Create app**, arahkan ke repo, branch, dan `app/app.py`.
 3. Di **Advanced settings** pilih Python 3.11 atau 3.12 (aman untuk TensorFlow).
 4. Tips:
    - CPU di Community Cloud kecil. Untuk data 3 tahun (~26 ribu jam), latih dengan `train.py` di laptop
@@ -121,7 +121,7 @@ Pengaturan: default aplikasi (lookback 72, horizon 24, 64 unit, 1 layer, batch 1
 Test = 4 Jul s.d. 11 Des 2022, 2.020 jendela. Metrik rata-rata 24 langkah, satuan sama dengan data:
 
 | Model | Epoch maks. | MAE | RMSE | MAPE | R2 |
-|---|---|---|---|---|---|
+| ---|---|---|---|---|---|
 | Baseline (nilai 24 jam lalu) | – | 0,086 | 0,112 | 6,2% | 0,814 |
 | LSTM | 15 | 0,088 | 0,112 | 6,6% | 0,816 |
 | GRU | 15 | 0,083 | 0,106 | 6,2% | 0,835 |
@@ -135,6 +135,7 @@ jadi aplikasi langsung membuka mode *Muat model tersimpan*. Tanpa membuang nilai
 ## Uji yang sudah dilakukan
 
 Dengan data pasang surut sintetis per jam 2020–2022 (komponen M2, S2, K1, O1 + noise, 1% nilai hilang):
+
 - `train.py` (LSTM & GRU, 15 epoch) berjalan tanpa error; ±50 detik per model di CPU 4 inti.
 - `app.py` diuji headless (Streamlit AppTest): mode latih, mode muat model dari `models/`, ganti tampilan
   tanpa melatih ulang, unduhan. Server `streamlit run` juga berhasil start.
