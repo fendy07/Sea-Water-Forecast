@@ -122,7 +122,7 @@ Settings: application defaults (lookback 72, horizon 24, 64 units, 1 layer, batc
 Test = 4 Jul to 11 Dec 2022, 2,020 windows. Metrics are averaged over 24 steps, in the same units as the data:
 
 | Model | Max. epochs | MAE | RMSE | MAPE | R2 |
-| ---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | Baseline (value 24 hours earlier) | – | 0.086 | 0.112 | 6.2% | 0.814 |
 | LSTM | 15 | 0.088 | 0.112 | 6.6% | 0.816 |
 | GRU | 15 | 0.083 | 0.106 | 6.2% | 0.835 |
