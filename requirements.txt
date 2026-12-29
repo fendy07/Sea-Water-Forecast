@@ -1,0 +1,6 @@
+streamlit>=1.50
+tensorflow-cpu>=2.16,<3   # di macOS ganti dengan: tensorflow>=2.16
+pandas>=2.0
+numpy>=1.26
+openpyxl>=3.1
+plotly>=5.20
