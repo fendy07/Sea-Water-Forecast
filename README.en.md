@@ -11,6 +11,7 @@ column `Water level`). Data is read from the `data/` folder if present, or uploa
 ```
 Sea-Water-Forecast/
 ├── app/
+│   ├── api.py            # REST API (FastAPI) for forecasts
 │   ├── app.py            # Streamlit application (data, preprocessing, train/load models, charts, metrics, forecast)
 │   ├── core.py           # Core functions and folder locations, shared by app.py and train.py
 │   ├── i18n.py           # Interface text in Indonesian and English
@@ -66,6 +67,59 @@ python train.py --epochs 60 --patience 8      # uses the file in the data/ folde
 Results are saved in `app/models/` (this overwrites older models; use `--out` to save elsewhere): `model_lstm.keras`, `model_gru.keras`, `meta.json` (scaler parameters,
 lookback, horizon), and `metrics.json`. If that folder contains `.keras` files, the application automatically
 opens *Load saved model* mode, so there is no need to retrain.
+
+## API (FastAPI)
+
+`app/api.py` serves forecasts over HTTP using the models in `app/models/`, with the same preprocessing as the
+application (zero values and long gaps).
+
+```bash
+uvicorn api:app --app-dir app --port 8000
+```
+
+Interactive documentation (you can try requests in the browser): `http://127.0.0.1:8000/docs`
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Server status and loaded models |
+| `GET /models` | Lookback, horizon, training data range, and test metrics |
+| `POST /forecast` | Forecast from JSON data |
+| `POST /forecast/file` | Forecast from an uploaded `.csv`/`.xlsx`/`.xls` file (max. 10 MB) |
+
+Upload a file (in PowerShell use `curl.exe`):
+
+```bash
+curl -F "file=@data/Dataset_Pasut_2020-2022_rev.xlsx" -F model=LSTM -F hours=72 http://127.0.0.1:8000/forecast/file
+```
+
+Optional fields: `sheet`, `time_col`, `hour_col`, `value_col`.
+
+Example body for `POST /forecast`. Real data must cover at least 72 hours (the *lookback*); only two points are
+shown here to illustrate the shape:
+
+```json
+{
+  "model": "GRU",
+  "hours": 24,
+  "data": [
+    {"time": "2022-12-12T21:00:00", "value": 1.12},
+    {"time": "2022-12-12T22:00:00", "value": 1.05}
+  ]
+}
+```
+
+`time` is local time without a time zone, and `value` may be `null`. The response contains `data_end`,
+`forecast` (a list of `time` and `value`), and `warnings`, for example when part of the input was interpolated
+or the units look different from the training data. Error and warning messages are in Indonesian.
+
+Models are loaded when the server starts, so restart it after retraining. The API has **no authentication**;
+do not expose it to the internet without protection in front of it.
+
+With Docker:
+
+```bash
+docker run -p 8000:8000 sea-water-forecast uvicorn api:app --app-dir app --host 0.0.0.0 --port 8000
+```
 
 ## How it works (summary)
 

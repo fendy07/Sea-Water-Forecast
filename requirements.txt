@@ -4,3 +4,6 @@ pandas>=2.0
 numpy>=1.26
 openpyxl>=3.1
 plotly>=5.20
+fastapi>=0.115
+uvicorn>=0.30
+python-multipart>=0.0.9   # unggah file pada API
