@@ -30,14 +30,17 @@ import core  # noqa: E402
 
 MODEL_NAMES = ("LSTM", "GRU")
 ModelName = Literal["LSTM", "GRU"]
-
-MAX_HOURS = 24 * 30                       # sama dengan batas di aplikasi Streamlit
-MAX_POINTS = 100_000                      # titik data dalam satu permintaan JSON
+# Sama dengan batas di aplikasi Streamlit
+MAX_HOURS = 24 * 30
+# Titik data dalam satu permintaan JSON                       
+MAX_POINTS = 100_000                      
 MAX_FILE_BYTES = 10 * 1024 * 1024
-MAX_SPAN = pd.Timedelta(days=365 * 20)    # mencegah resample per jam menghabiskan memori
+# Mencegah resample per jam menghabiskan memori
+MAX_SPAN = pd.Timedelta(days=365 * 20)    
 
 state: dict = {}
-predict_lock = threading.Lock()           # model Keras dipakai bergantian antar permintaan
+# Model Keras dipakai bergantian antar permintaan
+predict_lock = threading.Lock()           
 
 
 def load_state() -> dict:
@@ -79,8 +82,8 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="Sea Water Forecast API",
-    description="Prediksi tinggi muka air pantai Ancol (per jam) dengan LSTM dan GRU.",
+    title="Sea Water Level Forecast API",
+    description="Prediksi tinggi muka air laut Pantai Ancol Jakarta (per jam) dengan LSTM dan GRU.",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -100,7 +103,7 @@ class Point(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     time: NaiveDatetime = Field(description="Waktu setempat tanpa zona waktu, mis. 2022-12-12T22:00:00")
-    value: FiniteFloat | None = Field(description="Tinggi muka air; null jika tidak ada pengukuran")
+    value: FiniteFloat | None = Field(description="Tinggi muka air laut; null jika tidak ada pengukuran")
 
 
 class ForecastRequest(BaseModel):
