@@ -25,7 +25,8 @@ TEMPLATES = {
     "csv": "text/csv",
 }
 COLORS = {"LSTM": "#1f77b4", "GRU": "#d62728"}
-NO_HOUR = "(tidak ada)"  # penanda internal; teks yang tampil diambil dari i18n
+# Penanda internal; teks yang tampil diambil dari i18n
+NO_HOUR = "(tidak ada)"  
 
 # Bahasa dibaca dari session_state karena dipakai sebelum menu bahasa digambar di sidebar.
 LANG = st.session_state.get("lang", i18n.DEFAULT_LANG)
@@ -46,7 +47,6 @@ def keep_choices():
 
 
 st.set_page_config(page_title=t("page_title"), page_icon = "🌊", layout="wide")
-
 
 # ---------------------------------------------------------------------------
 # Fungsi ber-cache (agar tidak dihitung ulang setiap interaksi)
