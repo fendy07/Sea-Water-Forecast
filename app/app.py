@@ -40,7 +40,7 @@ def keep_choices():
             st.session_state[k] = st.session_state[k]
 
 
-st.set_page_config(page_title=t("page_title"), layout="wide")
+st.set_page_config(page_title=t("page_title"), page_icon = "🌊", layout="wide")
 
 
 # ---------------------------------------------------------------------------
@@ -248,7 +248,7 @@ if mode == "train":
             trained[kind] = {"model": model, "history": hist, "ev": core.evaluate(model, data),
                              "train_time": time.time() - t0, "epochs_run": len(hist["loss"])}
         runs[run_key] = trained
-        # simpan maksimal 3 konfigurasi terakhir agar memori tidak penuh
+        # Simpan maksimal 3 konfigurasi terakhir agar memori tidak penuh
         for k in list(runs)[:-3]:
             runs.pop(k)
         st.rerun()
