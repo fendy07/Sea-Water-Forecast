@@ -11,6 +11,7 @@ pengguna (xlsx/xls/csv), jadi aplikasi tidak bergantung pada file asli.
 ```
 Sea-Water-Forecast/
 ├── app/
+│   ├── api.py            # REST API (FastAPI) untuk prediksi
 │   ├── app.py            # Aplikasi Streamlit (data, praproses, latih/muat model, grafik, metrik, prediksi)
 │   ├── core.py           # Fungsi inti dan lokasi folder, dipakai bersama app.py dan train.py
 │   ├── i18n.py           # Teks antarmuka Bahasa Indonesia dan Inggris
@@ -67,6 +68,59 @@ python train.py --epochs 60 --patience 8      # otomatis memakai file di folder 
 Hasilnya di folder `app/models/` (menimpa model lama; pakai `--out` untuk menyimpan di tempat lain): `model_lstm.keras`, `model_gru.keras`, `meta.json` (parameter scaler,
 lookback, horizon), dan `metrics.json`. Jika folder itu berisi file `.keras`, aplikasi otomatis
 membuka mode *Muat model tersimpan* sehingga tidak perlu melatih ulang.
+
+## API (FastAPI)
+
+`app/api.py` menyediakan prediksi lewat HTTP memakai model di `app/models/`, dengan praproses yang sama
+dengan aplikasi (nilai 0 dan celah panjang).
+
+```bash
+uvicorn api:app --app-dir app --port 8000
+```
+
+Dokumentasi interaktif (bisa dicoba langsung di browser): `http://127.0.0.1:8000/docs`
+
+| Endpoint | Fungsi |
+|---|---|
+| `GET /health` | Status server dan model yang dimuat |
+| `GET /models` | Lookback, horizon, rentang data latih, dan metrik test |
+| `POST /forecast` | Prediksi dari data JSON |
+| `POST /forecast/file` | Prediksi dari file `.csv`/`.xlsx`/`.xls` yang diunggah (maks. 10 MB) |
+
+Unggah file (di PowerShell pakai `curl.exe`):
+
+```bash
+curl -F "file=@data/Dataset_Pasut_2020-2022_rev.xlsx" -F model=LSTM -F hours=72 http://127.0.0.1:8000/forecast/file
+```
+
+Isian opsional: `sheet`, `time_col`, `hour_col`, `value_col`.
+
+Contoh isi `POST /forecast`. Data asli harus mencakup minimal 72 jam (sepanjang *lookback*); di sini hanya dua
+titik untuk menunjukkan bentuknya:
+
+```json
+{
+  "model": "GRU",
+  "hours": 24,
+  "data": [
+    {"time": "2022-12-12T21:00:00", "value": 1.12},
+    {"time": "2022-12-12T22:00:00", "value": 1.05}
+  ]
+}
+```
+
+`time` adalah waktu setempat tanpa zona waktu, dan `value` boleh `null`. Jawabannya berisi `data_end`,
+`forecast` (daftar `time` dan `value`), serta `warnings`, misalnya jika sebagian input diisi interpolasi atau
+satuannya tampak berbeda dari data latih.
+
+Model dimuat saat server dinyalakan, jadi nyalakan ulang setelah melatih ulang. API ini **tidak punya
+autentikasi**; jangan dibuka ke internet tanpa pengaman di depannya.
+
+Dengan Docker:
+
+```bash
+docker run -p 8000:8000 sea-water-forecast uvicorn api:app --app-dir app --host 0.0.0.0 --port 8000
+```
 
 ## Cara kerja (ringkas)
 
