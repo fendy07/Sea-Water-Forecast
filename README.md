@@ -1,5 +1,7 @@
 # Prediksi Pasang Surut Air Laut Pada Pantai Ancol Jakarta (per jam) dengan LSTM & GRU — Streamlit
 
+🇮🇩 Bahasa Indonesia · [🇬🇧 English](README.en.md)
+
 Aplikasi untuk peramalan deret waktu univariat tinggi muka air (mis. `Dataset_Pasut_2020-2022_rev.xlsx`,
 kolom `Water level`, per jam). Data dibaca dari folder `data/` jika ada, atau diunggah sendiri oleh
 pengguna (xlsx/xls/csv), jadi aplikasi tidak bergantung pada file asli.
