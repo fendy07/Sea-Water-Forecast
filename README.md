@@ -15,6 +15,7 @@ Sea-Water-Forecast/
 │   ├── app.py            # Aplikasi Streamlit (data, praproses, latih/muat model, grafik, metrik, prediksi)
 │   ├── core.py           # Fungsi inti dan lokasi folder, dipakai bersama app.py dan train.py
 │   ├── i18n.py           # Teks antarmuka Bahasa Indonesia dan Inggris
+│   ├── templates/        # template_data.xlsx / .csv untuk mencoba unggah file
 │   └── models/           # model_lstm.keras, model_gru.keras, meta.json
 ├── data/                 # Dataset (xlsx/xls/csv)
 ├── notebook/             # Notebook eksplorasi (opsional)
@@ -49,6 +50,18 @@ Buka `http://localhost:8501`, lalu:
    Atau pilih *Muat model tersimpan* lalu unggah `meta.json` + file `.keras`.
 4. Lihat tab **Evaluasi pada data test** (metrik dan grafik aktual vs prediksi) dan
    **Prediksi ke depan** (prediksi N jam setelah data terakhir, bisa diunduh CSV).
+
+### Template data untuk unggah file
+
+Ingin mencoba unggah file? Pilih **Unggah file** di *Sumber data*, lalu unduh template XLSX atau CSV dari sidebar
+(juga ada di [app/templates/](app/templates/)). Isinya 720 baris data pasut asli per jam (2–31 Mei 2022):
+
+| Time | Water level |
+|---|---|
+| waktu, per jam, mis. `2022-05-02 00:00:00` | tinggi muka air (angka), satuan sama dengan data latih |
+
+Untuk memakai data sendiri, ganti isinya dan pertahankan nama kedua kolom. Aplikasi butuh minimal 300 baris;
+API butuh minimal 72 jam. Metrik yang muncul dari data template hanya untuk percobaan, bukan ukuran kinerja model.
 
 ### Bahasa antarmuka
 
@@ -94,6 +107,12 @@ curl -F "file=@data/Dataset_Pasut_2020-2022_rev.xlsx" -F model=LSTM -F hours=72 
 ```
 
 Isian opsional: `sheet`, `time_col`, `hour_col`, `value_col`.
+
+Mencoba dengan template:
+
+```bash
+curl -F "file=@app/templates/template_data.csv" -F hours=24 http://127.0.0.1:8000/forecast/file
+```
 
 Contoh isi `POST /forecast`. Data asli harus mencakup minimal 72 jam (sepanjang *lookback*); di sini hanya dua
 titik untuk menunjukkan bentuknya:

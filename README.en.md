@@ -15,6 +15,7 @@ Sea-Water-Forecast/
 │   ├── app.py            # Streamlit application (data, preprocessing, train/load models, charts, metrics, forecast)
 │   ├── core.py           # Core functions and folder locations, shared by app.py and train.py
 │   ├── i18n.py           # Interface text in Indonesian and English
+│   ├── templates/        # template_data.xlsx / .csv for trying file upload
 │   └── models/           # model_lstm.keras, model_gru.keras, meta.json
 ├── data/                 # Dataset (xlsx/xls/csv)
 ├── notebook/             # Exploration notebooks (optional)
@@ -48,6 +49,18 @@ Open `http://localhost:8501`, then:
    Or choose *Load saved model* and upload `meta.json` + the `.keras` file(s).
 4. Check the **Evaluation on test data** tab (metrics and actual vs. predicted charts) and the
    **Forecast** tab (predictions N hours after the last data point, downloadable as CSV).
+
+### Data template for file upload
+
+To try file upload, choose **Upload file** under *Data source*, then download the XLSX or CSV template from the sidebar
+(also in [app/templates/](app/templates/)). It holds 720 rows of real hourly tide data (2–31 May 2022):
+
+| Time | Water level |
+|---|---|
+| hourly timestamp, e.g. `2022-05-02 00:00:00` | water level (number), in the same unit as the training data |
+
+To use your own data, replace the rows and keep both column names. The application needs at least 300 rows;
+the API needs at least 72 hours. Metrics computed from the template are for trying things out only, not a measure of model performance.
 
 ### Interface language
 
@@ -93,6 +106,12 @@ curl -F "file=@data/Dataset_Pasut_2020-2022_rev.xlsx" -F model=LSTM -F hours=72 
 ```
 
 Optional fields: `sheet`, `time_col`, `hour_col`, `value_col`.
+
+Try it with the template:
+
+```bash
+curl -F "file=@app/templates/template_data.csv" -F hours=24 http://127.0.0.1:8000/forecast/file
+```
 
 Example body for `POST /forecast`. Real data must cover at least 72 hours (the *lookback*); only two points are
 shown here to illustrate the shape:

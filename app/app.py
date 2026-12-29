@@ -19,6 +19,11 @@ import core  # noqa: E402
 import i18n  # noqa: E402
 
 MODELS_DIR = core.MODELS_DIR
+TEMPLATE_DIR = os.path.join(APP_DIR, "templates")
+TEMPLATES = {
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "csv": "text/csv",
+}
 COLORS = {"LSTM": "#1f77b4", "GRU": "#d62728"}
 NO_HOUR = "(tidak ada)"  # penanda internal; teks yang tampil diambil dari i18n
 
@@ -131,7 +136,12 @@ if src != "synthetic":
         with open(os.path.join(core.DATA_DIR, file_name), "rb") as f:
             file_bytes = f.read()
     else:
-        up = sb.file_uploader(t("upload_data"), type=["xlsx", "xls", "csv"], key="upload_data")
+        up = sb.file_uploader(t("upload_data"), type=["xlsx", "xls", "csv"], key="upload_data",
+                              help=t("upload_data_help"))
+        for ext, mime in TEMPLATES.items():  # contoh isi file untuk dicoba atau diisi data sendiri
+            with open(os.path.join(TEMPLATE_DIR, f"template_data.{ext}"), "rb") as f:
+                sb.download_button(t("dl_template", format=ext.upper()), f.read(), file_name=f"template_data.{ext}",
+                                   mime=mime, key=f"template_{ext}", on_click="ignore", width="stretch")
         if up is None:
             st.info(t("upload_hint"))
             st.stop()

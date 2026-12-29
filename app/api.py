@@ -212,10 +212,11 @@ def forecast_from_file(
     file: UploadFile = File(description="File .csv, .xlsx, atau .xls"),
     model: ModelName = Form("LSTM"),
     hours: int = Form(72, ge=1, le=MAX_HOURS),
-    sheet: str | None = Form(None, description="Nama sheet Excel (default: sheet pertama)"),
-    time_col: str | None = Form(None, description="Kolom tanggal/waktu (default: ditebak)"),
-    hour_col: str | None = Form(None, description="Kolom jam, jika terpisah dari tanggal"),
-    value_col: str | None = Form(None, description="Kolom tinggi muka air (default: ditebak)"),
+    # default "" (bukan None) agar halaman /docs tidak mengisi kolom ini dengan teks contoh "string"
+    sheet: str = Form("", description="Nama sheet Excel (kosongkan: sheet pertama)"),
+    time_col: str = Form("", description="Kolom tanggal/waktu (kosongkan: ditebak)"),
+    hour_col: str = Form("", description="Kolom jam, jika terpisah dari tanggal"),
+    value_col: str = Form("", description="Kolom tinggi muka air (kosongkan: ditebak)"),
 ):
     """Prediksi setelah baris terakhir pada file yang diunggah."""
     name = file.filename or ""
@@ -225,7 +226,7 @@ def forecast_from_file(
     if len(raw) > MAX_FILE_BYTES:
         raise HTTPException(413, f"Ukuran file melebihi {MAX_FILE_BYTES // (1024 * 1024)} MB.")
     try:
-        df = core.read_table(raw, name, sheet)
+        df = core.read_table(raw, name, sheet or None)
     except Exception as e:  # file rusak, sheet tidak ada, dsb.
         raise HTTPException(422, f"Gagal membaca file: {e}") from e
     if df.empty:
@@ -241,4 +242,4 @@ def forecast_from_file(
     for col in (time_col, value_col, hour_col):
         if col and col not in df.columns:
             raise HTTPException(422, f"Kolom '{col}' tidak ada. Kolom: {list(df.columns)}")
-    return run_forecast(df, time_col, value_col, model, hours, hour_col=hour_col)
+    return run_forecast(df, time_col, value_col, model, hours, hour_col=hour_col or None)

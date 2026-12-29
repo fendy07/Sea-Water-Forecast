@@ -34,10 +34,16 @@ TEXT = {
     "data_file": {"id": "File data", "en": "Data file"},
     "upload_data": {"id": "File .xlsx / .xls / .csv", "en": ".xlsx / .xls / .csv file"},
     "upload_hint": {
-        "id": "Unggah file data (mis. Dataset_Pasut_2020-2022_rev.xlsx) di sidebar, "
-              "atau pilih **Data contoh sintetis** untuk mencoba aplikasi.",
-        "en": "Upload a data file (e.g. Dataset_Pasut_2020-2022_rev.xlsx) in the sidebar, "
-              "or choose **Synthetic sample data** to try the app."},
+        "id": "Unggah file data di sidebar. Belum punya? Unduh **template data** di bawah kotak "
+              "unggah lalu unggah kembali, atau pilih **Data contoh sintetis**.",
+        "en": "Upload a data file in the sidebar. Don't have one? Download the **data template** below the "
+              "upload box and upload it, or choose **Synthetic sample data**."},
+    "upload_data_help": {
+        "id": "Butuh kolom waktu dan kolom tinggi muka air (per jam), minimal 300 baris. "
+              "Template berisi contoh data Mei 2022.",
+        "en": "Needs a time column and a water level column (hourly), at least 300 rows. "
+              "The template contains sample data from May 2022."},
+    "dl_template": {"id": "Unduh template {format}", "en": "Download {format} template"},
     "sheet": {"id": "Sheet", "en": "Sheet"},
     "read_failed": {"id": "Gagal membaca file: {error}", "en": "Could not read the file: {error}"},
     "no_rows": {"id": "File tidak berisi baris data.", "en": "The file contains no data rows."},
